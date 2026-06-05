@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry的番茄鐘計時器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Jerry的番茄鐘計時器</h1>
+
+    <div class="timer-card">
+      <div class="time-display" id="timeDisplay">25:00</div>
+      <div class="progress-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="54"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn" class="action">開始</button>
+      <button id="pauseBtn" class="action secondary">暫停</button>
+      <button id="resetBtn" class="action secondary">重置</button>
+    </div>
+
+    <div class="presets">
+      <button class="preset" data-minutes="25">工作 25 分</button>
+      <button class="preset" data-minutes="5">休息 5 分</button>
+      <button class="preset" data-minutes="15">長休 15 分</button>
+    </div>
+
+    <div class="status" id="statusText">選擇一個模式後開始計時</div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
