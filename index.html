@@ -1,40 +1,455 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jerry的番茄鐘計時器</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上班族防久坐計時器</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 600px;
+      background: white;
+      border-radius: 25px;
+      padding: 35px 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #2e7d32;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 25px;
+      font-size: 17px;
+    }
+
+    .timer {
+      font-size: 72px;
+      font-weight: bold;
+      color: #1565c0;
+      margin: 20px 0;
+      letter-spacing: 3px;
+    }
+
+    .status {
+      font-size: 20px;
+      font-weight: bold;
+      margin: 15px 0;
+      color: #555;
+    }
+
+    .finished-box {
+      display: none;
+      background: #fff3e0;
+      border: 2px solid #ff9800;
+      border-radius: 15px;
+      padding: 18px;
+      margin: 20px 0;
+      color: #e65100;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .settings {
+      background: #f5f5f5;
+      border-radius: 15px;
+      padding: 18px;
+      margin: 20px 0;
+    }
+
+    .settings label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .settings input {
+      width: 100px;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      margin: 6px;
+      font-size: 17px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .start-btn {
+      background: #43a047;
+      color: white;
+    }
+
+    .pause-btn {
+      background: #fb8c00;
+      color: white;
+    }
+
+    .reset-btn {
+      background: #757575;
+      color: white;
+    }
+
+    .settings-btn {
+      background: #1565c0;
+      color: white;
+    }
+
+    .completed {
+      margin-top: 20px;
+      color: #555;
+      font-size: 16px;
+    }
+
+    /* 右下角作者資訊 */
+    .designer {
+      position: fixed;
+      right: 15px;
+      bottom: 15px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+      font-size: 13px;
+      color: #555;
+      text-align: right;
+      z-index: 1000;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 26px;
+      }
+
+      .timer {
+        font-size: 54px;
+      }
+
+      .designer {
+        position: static;
+        display: inline-block;
+        margin-top: 15px;
+      }
+
+      body {
+        padding: 20px 0;
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <main class="container">
-    <h1>Jerry的番茄鐘計時器</h1>
 
-    <div class="timer-card">
-      <div class="time-display" id="timeDisplay">25:00</div>
-      <div class="progress-ring">
-        <svg viewBox="0 0 120 120">
-          <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
-          <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="54"></circle>
-        </svg>
-      </div>
+  <div class="container">
+
+    <h1>🪑 上班族防久坐計時器</h1>
+
+    <div class="subtitle">
+      坐下工作一段時間後，提醒自己起身走走
     </div>
 
-    <div class="controls">
-      <button id="startBtn" class="action">開始</button>
-      <button id="pauseBtn" class="action secondary">暫停</button>
-      <button id="resetBtn" class="action secondary">重置</button>
+    <div class="timer" id="timer">
+      50:00
     </div>
 
-    <div class="presets">
-      <button class="preset" data-minutes="25">工作 25 分</button>
-      <button class="preset" data-minutes="5">休息 5 分</button>
-      <button class="preset" data-minutes="15">長休 15 分</button>
+    <div class="status" id="status">
+      ⚪ 尚未開始
     </div>
 
-    <div class="status" id="statusText">選擇一個模式後開始計時</div>
-  </main>
+    <div class="finished-box" id="finishedBox">
+      🚨 該起身走走了！
+    </div>
 
-  <script src="script.js"></script>
+    <div class="settings">
+      <label for="sitMinutes">
+        每輪坐下時間（分鐘）
+      </label>
+
+      <input
+        type="number"
+        id="sitMinutes"
+        min="1"
+        max="240"
+        value="50"
+      >
+
+      <button class="settings-btn" onclick="applySettings()">
+        ⚙️ 套用時間
+      </button>
+    </div>
+
+    <div>
+      <button
+        class="start-btn"
+        id="startButton"
+        onclick="startTimer()"
+      >
+        ▶️ 開始
+      </button>
+
+      <button
+        class="pause-btn"
+        id="pauseButton"
+        onclick="pauseTimer()"
+        disabled
+      >
+        ⏸️ 暫停
+      </button>
+
+      <button
+        class="reset-btn"
+        onclick="resetTimer()"
+      >
+        🔄 重設
+      </button>
+    </div>
+
+    <div class="completed">
+      本頁完成坐下倒數：
+      <strong id="completedCount">0</strong> 輪
+    </div>
+
+  </div>
+
+  <!-- 右下角作者資訊 -->
+  <div class="designer">
+    <strong>Dr. Jerry</strong><br>
+    harley520@gmail.com
+  </div>
+
+  <script>
+    let sitMinutes = 50;
+    let remainingSeconds = sitMinutes * 60;
+
+    let timerInterval = null;
+    let isRunning = false;
+
+    let completedCount = 0;
+
+    const timerElement = document.getElementById("timer");
+    const statusElement = document.getElementById("status");
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const finishedBox = document.getElementById("finishedBox");
+    const completedCountElement =
+      document.getElementById("completedCount");
+
+    function updateDisplay() {
+      const minutes = Math.floor(remainingSeconds / 60);
+      const seconds = remainingSeconds % 60;
+
+      timerElement.textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0");
+    }
+
+    function startTimer() {
+
+      if (isRunning) {
+        return;
+      }
+
+      if (remainingSeconds <= 0) {
+        remainingSeconds = sitMinutes * 60;
+      }
+
+      isRunning = true;
+
+      finishedBox.style.display = "none";
+
+      statusElement.textContent = "🔵 正在坐下工作";
+
+      startButton.disabled = true;
+      startButton.textContent = "▶️ 繼續計時";
+
+      pauseButton.disabled = false;
+
+      const endTime =
+        Date.now() + remainingSeconds * 1000;
+
+      timerInterval = setInterval(function () {
+
+        const difference =
+          Math.max(0, endTime - Date.now());
+
+        remainingSeconds =
+          Math.ceil(difference / 1000);
+
+        updateDisplay();
+
+        if (remainingSeconds <= 0) {
+          timerFinished();
+        }
+
+      }, 250);
+    }
+
+    function pauseTimer() {
+
+      if (!isRunning) {
+        return;
+      }
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      isRunning = false;
+
+      statusElement.textContent = "⏸️ 已暫停";
+
+      startButton.disabled = false;
+      startButton.textContent = "▶️ 繼續計時";
+
+      pauseButton.disabled = true;
+
+      updateDisplay();
+    }
+
+    function timerFinished() {
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      isRunning = false;
+      remainingSeconds = 0;
+
+      completedCount++;
+      completedCountElement.textContent = completedCount;
+
+      statusElement.textContent = "🟠 時間到了";
+
+      finishedBox.style.display = "block";
+
+      startButton.disabled = false;
+      startButton.textContent = "▶️ 開始下一輪";
+
+      pauseButton.disabled = true;
+
+      updateDisplay();
+
+      showBrowserNotification();
+    }
+
+    function resetTimer() {
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      isRunning = false;
+
+      remainingSeconds = sitMinutes * 60;
+
+      statusElement.textContent = "⚪ 尚未開始";
+
+      startButton.disabled = false;
+      startButton.textContent = "▶️ 開始";
+
+      pauseButton.disabled = true;
+
+      finishedBox.style.display = "none";
+
+      updateDisplay();
+    }
+
+    function applySettings() {
+
+      const input =
+        document.getElementById("sitMinutes");
+
+      const newMinutes =
+        Number(input.value);
+
+      if (!Number.isFinite(newMinutes) || newMinutes < 1) {
+        alert("請輸入至少 1 分鐘。");
+        return;
+      }
+
+      sitMinutes = Math.floor(newMinutes);
+
+      input.value = sitMinutes;
+
+      resetTimer();
+    }
+
+    function showBrowserNotification() {
+
+      if (!("Notification" in window)) {
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        createNotification();
+      }
+
+      else if (Notification.permission !== "denied") {
+
+        Notification.requestPermission().then(function(permission) {
+
+          if (permission === "granted") {
+            createNotification();
+          }
+
+        });
+      }
+    }
+
+    function createNotification() {
+
+      const notification =
+        new Notification("🚨 該起立了！", {
+          body: "坐下時間結束，請起身走動一下。",
+          requireInteraction: true
+        });
+
+      notification.onclick = function() {
+        window.focus();
+        notification.close();
+      };
+    }
+
+    updateDisplay();
+  </script>
+
 </body>
 </html>
